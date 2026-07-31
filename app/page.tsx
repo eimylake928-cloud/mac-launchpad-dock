@@ -295,7 +295,7 @@ export default function Home() {
   const folderName = folder === "games" ? "游戏" : "CrossOver（其他）";
 
   return (
-    <main className="desktop">
+    <main className={`desktop${isOpen ? " launchpad-active" : ""}`}>
       <div className="desktop-wallpaper" aria-hidden="true">
         <i className="wallpaper-shape shape-a" />
         <i className="wallpaper-shape shape-b" />
