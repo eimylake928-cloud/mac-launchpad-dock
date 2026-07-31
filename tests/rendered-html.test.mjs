@@ -30,8 +30,10 @@ test("server-renders the Launchpad experience", async () => {
   const html = await response.text();
   assert.match(html, /<html lang="zh-CN">/i);
   assert.match(html, /<title>启动台 · 熟悉的 Mac 应用入口<\/title>/i);
-  assert.match(html, /所有应用/);
   assert.match(html, /搜索应用/);
   assert.match(html, /程序坞/);
+  assert.match(html, /网易云音乐/);
+  assert.match(html, /Google Chrome/);
+  assert.match(html, /第 3 页/);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton/i);
 });

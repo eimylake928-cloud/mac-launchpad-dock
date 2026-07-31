@@ -4,189 +4,308 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 type AppItem = {
   name: string;
-  icon: string;
-  color: string;
-  tint?: string;
-  folder?: string;
+  icon?: string;
+  custom?: string;
+  folder?: "crossover" | "games";
 };
 
-const apps: AppItem[] = [
-  { name: "Safari", icon: "🧭", color: "#f7fbff" },
-  { name: "邮件", icon: "✉️", color: "#1c8dff" },
-  { name: "信息", icon: "●●●", color: "#20c967", tint: "#ffffff" },
-  { name: "照片", icon: "✿", color: "#ffffff", tint: "#ff5d65" },
-  { name: "日历", icon: "31", color: "#ffffff", tint: "#ef3e3e" },
-  { name: "备忘录", icon: "≡", color: "#fff9c9", tint: "#8a7951" },
-  { name: "地图", icon: "⌁", color: "#c9efd3", tint: "#1672ff" },
-  { name: "音乐", icon: "♫", color: "#fa496e", tint: "#ffffff" },
-  { name: "播客", icon: "◉", color: "#9b52e9", tint: "#ffffff" },
-  { name: "FaceTime 通话", icon: "▰", color: "#28c858", tint: "#ffffff" },
-  { name: "提醒事项", icon: "☷", color: "#ffffff", tint: "#3564ff" },
-  { name: "时钟", icon: "◷", color: "#131313", tint: "#ffffff" },
-  { name: "家庭", icon: "⌂", color: "#ff8b2f", tint: "#ffffff" },
-  { name: "天气", icon: "☀", color: "#55a9ff", tint: "#ffffff" },
-  { name: "图书", icon: "▥", color: "#ff8a28", tint: "#ffffff" },
-  { name: "App Store", icon: "A", color: "#168bff", tint: "#ffffff" },
-  { name: "系统设置", icon: "⚙", color: "#7c838b", tint: "#ffffff" },
-  { name: "实用工具", icon: "🔧", color: "#d8dde2" },
+const icon = (name: string, slug: string): AppItem => ({
+  name,
+  icon: `/app-icons/${slug}.png`,
+});
+
+const pageOne: AppItem[] = [
+  icon("QQ", "qq"),
+  icon("微信", "wechat"),
+  icon("网易云音乐", "netease-music"),
+  icon("百度网盘", "baidu-netdisk"),
+  icon("夸克", "quark"),
+  icon("哔哩哔哩", "bilibili"),
+  icon("UU 加速器", "uu-booster"),
+  icon("国际象棋", "chess"),
+  icon("Terraria", "terraria"),
+  icon("PlayCover", "playcover"),
+  icon("Tencent Lemon Lite", "lemon"),
+  icon("腾讯视频", "tencent-video"),
+  icon("优酷", "youku"),
+  { name: "CrossOver（其他）", folder: "crossover" },
+  { name: "rednote", custom: "rednote" },
+  { name: "不背单词", custom: "bbdc" },
+  icon("WPS Office", "wps"),
+  icon("哔哩哔哩 (Web)", "bilibili-web"),
+  icon("ClassIn", "classin"),
+  icon("鸣潮", "wuthering-waves"),
+  icon("Stardew Valley", "stardew-valley"),
+  icon("CrossOver", "crossover"),
+  icon("EasyConnect", "easyconnect"),
+  icon("爱思助手", "i4tools"),
+  icon("YouTube", "youtube"),
+  icon("豆包", "doubao"),
+  icon("企业微信", "wxwork"),
+  icon("Google Chrome", "chrome"),
+  icon("Antigravity", "antigravity"),
+  icon("Claude", "claude"),
+  { name: "豆包浏览器", custom: "doubao-browser" },
+  icon("Gemini", "gemini"),
+  icon("ChatGPT Classic", "chatgpt-classic"),
+  { name: "游戏", folder: "games" },
+  icon("Obsidian", "obsidian"),
 ];
 
-const folderApps: AppItem[] = [
-  { name: "微信", icon: "●●", color: "#23c766", tint: "#ffffff" },
-  { name: "小红书", icon: "RED", color: "#ff2f3e", tint: "#ffffff" },
-  { name: "飞书", icon: "✓", color: "#3370ff", tint: "#ffffff" },
-  { name: "钉钉", icon: "⚡", color: "#1989ff", tint: "#ffffff" },
-  { name: "腾讯会议", icon: "▰", color: "#2f83ff", tint: "#ffffff" },
-  { name: "微博", icon: "◎", color: "#ff9b19", tint: "#ffffff" },
+const pageTwo: AppItem[] = [
+  icon("Safari", "safari"),
+  icon("照片", "photos"),
+  icon("信息", "messages"),
+  icon("地图", "maps"),
+  icon("FaceTime 通话", "facetime"),
+  { name: "日历", custom: "calendar" },
+  icon("通讯录", "contacts"),
+  icon("提醒事项", "reminders"),
+  icon("备忘录", "notes"),
+  icon("无边记", "freeform"),
+  icon("Siri", "siri"),
+  icon("Apple TV", "tv"),
+  icon("Keynote 讲演", "keynote"),
+  icon("音乐", "music"),
+  icon("Numbers 表格", "numbers"),
+  icon("Pages 文稿", "pages"),
+  icon("App Store", "app-store"),
+  { name: "系统设置", custom: "settings" },
+  icon("Steam", "steam"),
+  icon("GitHub Desktop", "github"),
+  icon("Shadowrocket", "shadowrocket"),
+  icon("终端", "terminal"),
+  icon("活动监视器", "activity-monitor"),
+  { name: "天气", custom: "weather" },
+  { name: "时钟", custom: "clock" },
+  { name: "计算器", custom: "calculator" },
+  { name: "家庭", custom: "home" },
+  { name: "快捷指令", custom: "shortcuts" },
+  { name: "图书", custom: "books" },
+  { name: "播客", custom: "podcasts" },
+  { name: "密码", custom: "passwords" },
+  { name: "查找", custom: "findmy" },
+  { name: "预览", custom: "preview" },
+  { name: "文本编辑", custom: "textedit" },
+  { name: "语音备忘录", custom: "voice" },
 ];
 
-const dockApps = [
-  { name: "访达", icon: "☻", color: "#6fc7ef" },
-  { name: "Safari", icon: "🧭", color: "#f6fbff" },
-  { name: "信息", icon: "●●●", color: "#24c962" },
-  { name: "邮件", icon: "✉️", color: "#178cff" },
-  { name: "照片", icon: "✿", color: "#ffffff" },
+const pageThree: AppItem[] = [
+  { name: "磁盘工具", custom: "utility" },
+  { name: "控制台", custom: "console" },
+  { name: "字体册", custom: "fontbook" },
+  { name: "截图", custom: "screenshot" },
+  { name: "钥匙串访问", custom: "keys" },
+  { name: "迁移助理", custom: "migration" },
+  { name: "音频 MIDI 设置", custom: "midi" },
+  { name: "屏幕共享", custom: "screenshare" },
+  { name: "系统信息", custom: "system-info" },
+  { name: "自动操作", custom: "automator" },
+  { name: "图像捕捉", custom: "capture" },
+  { name: "色彩同步实用工具", custom: "colorsync" },
+  { name: "旁白实用工具", custom: "voiceover" },
+  { name: "数码测色计", custom: "meter" },
 ];
 
-const dockTail = [
-  { name: "系统设置", icon: "⚙", color: "#737b83" },
-  { name: "废纸篓", icon: "⌑", color: "#e9edf0" },
+const pages = [pageOne, pageTwo, pageThree];
+
+const crossoverFolder = [
+  icon("Steam", "steam"),
+  icon("Rockstar Games", "crossover"),
+  icon("CrossOver", "crossover"),
+  icon("终端", "terminal"),
 ];
 
-function AppIcon({
+const gamesFolder = [
+  icon("Steam", "steam"),
+  icon("Terraria", "terraria"),
+  icon("Stardew Valley", "stardew-valley"),
+  icon("鸣潮", "wuthering-waves"),
+];
+
+const dockApps: (AppItem & { divider?: boolean })[] = [
+  icon("访达", "finder"),
+  icon("启动台", "launchpad"),
+  icon("Safari", "safari"),
+  icon("照片", "photos"),
+  icon("信息", "messages"),
+  icon("地图", "maps"),
+  icon("FaceTime 通话", "facetime"),
+  { name: "日历", custom: "calendar" },
+  icon("通讯录", "contacts"),
+  icon("提醒事项", "reminders"),
+  icon("备忘录", "notes"),
+  icon("无边记", "freeform"),
+  icon("Siri", "siri"),
+  icon("Apple TV", "tv"),
+  icon("Keynote 讲演", "keynote"),
+  icon("音乐", "music"),
+  icon("Numbers 表格", "numbers"),
+  icon("Pages 文稿", "pages"),
+  icon("App Store", "app-store"),
+  { name: "系统设置", custom: "settings", divider: true },
+  icon("哔哩哔哩", "bilibili"),
+  icon("QQ", "qq"),
+  icon("微信", "wechat"),
+  icon("夸克", "quark"),
+  icon("终端", "terminal"),
+  icon("活动监视器", "activity-monitor"),
+  icon("GitHub Desktop", "github"),
+  icon("UU 加速器", "uu-booster"),
+  icon("WPS Office", "wps"),
+  icon("Google Chrome", "chrome"),
+  icon("Obsidian", "obsidian"),
+  icon("鸣潮", "wuthering-waves"),
+];
+
+const customGlyphs: Record<string, string> = {
+  rednote: "小红书",
+  bbdc: "不\n背",
+  "doubao-browser": "◕",
+  calendar: "31",
+  settings: "⚙",
+  weather: "☀",
+  clock: "◷",
+  calculator: "＋",
+  home: "⌂",
+  shortcuts: "◆",
+  books: "▥",
+  podcasts: "◉",
+  passwords: "⚿",
+  findmy: "◎",
+  preview: "⌕",
+  textedit: "A",
+  voice: "▥",
+  utility: "▰",
+  console: ">_",
+  fontbook: "F",
+  screenshot: "⌖",
+  keys: "⚿",
+  migration: "⇢",
+  midi: "♫",
+  screenshare: "▣",
+  "system-info": "i",
+  automator: "⚙",
+  capture: "⌁",
+  colorsync: "◉",
+  voiceover: "⌘",
+  meter: "▥",
+};
+
+function AppArtwork({
   app,
-  onOpen,
-  compact = false,
+  mini = false,
 }: {
   app: AppItem;
-  onOpen: (name: string) => void;
-  compact?: boolean;
+  mini?: boolean;
 }) {
-  return (
-    <button
-      className={`app-item${compact ? " app-item--compact" : ""}`}
-      onClick={() => onOpen(app.name)}
-      aria-label={`打开${app.name}`}
-    >
-      <span
-        className="app-icon"
-        style={{ background: app.color, color: app.tint ?? "#20232a" }}
-      >
-        <span>{app.icon}</span>
+  if (app.folder) {
+    const items = app.folder === "games" ? gamesFolder : crossoverFolder;
+    return (
+      <span className={`folder-art${mini ? " mini" : ""}`}>
+        {items.slice(0, 4).map((item) => (
+          <img src={item.icon} alt="" key={item.name} />
+        ))}
       </span>
-      <span className="app-name">{app.name}</span>
-    </button>
-  );
+    );
+  }
+
+  if (app.custom) {
+    return (
+      <span
+        className={`custom-icon custom-icon--${app.custom}${mini ? " mini" : ""}`}
+      >
+        {customGlyphs[app.custom] ?? "✦"}
+      </span>
+    );
+  }
+
+  return <img className={mini ? "mini" : ""} src={app.icon} alt="" />;
 }
 
 export default function Home() {
   const [isOpen, setIsOpen] = useState(true);
-  const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
-  const [folderOpen, setFolderOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [folder, setFolder] = useState<"crossover" | "games" | null>(null);
   const [toast, setToast] = useState("");
-  const [time, setTime] = useState("");
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const pageSize = 12;
-  const filteredApps = useMemo(() => {
-    const all = [{ name: "社交", icon: "", color: "", folder: "社交" }, ...apps];
-    const keyword = query.trim().toLowerCase();
-    if (!keyword) return all;
-    return [...all, ...folderApps].filter((app) =>
-      app.name.toLowerCase().includes(keyword),
-    );
-  }, [query]);
-  const pageCount = Math.max(1, Math.ceil(filteredApps.length / pageSize));
-  const visibleApps = filteredApps.slice(page * pageSize, (page + 1) * pageSize);
-
-  useEffect(() => {
-    const updateTime = () => {
-      setTime(
-        new Intl.DateTimeFormat("zh-CN", {
-          month: "short",
-          day: "numeric",
-          weekday: "short",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        }).format(new Date()),
-      );
-    };
-    updateTime();
-    const timer = window.setInterval(updateTime, 30000);
-    return () => window.clearInterval(timer);
-  }, []);
+  const results = useMemo(() => {
+    const keyword = query.trim().toLocaleLowerCase("zh-CN");
+    if (!keyword) return pages[page];
+    return pages
+      .flat()
+      .filter((app) =>
+        app.name.toLocaleLowerCase("zh-CN").includes(keyword),
+      )
+      .slice(0, 35);
+  }, [page, query]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        if (folderOpen) setFolderOpen(false);
-        else if (isOpen) setIsOpen(false);
+        if (folder) setFolder(null);
+        else if (query) setQuery("");
+        else setIsOpen(false);
       }
-      if (event.key === "/" && isOpen) {
+      if ((event.metaKey && event.key.toLowerCase() === "f") || event.key === "/") {
+        if (!isOpen) return;
         event.preventDefault();
         searchRef.current?.focus();
       }
-      if (event.key === "ArrowRight" && isOpen && !query) {
-        setPage((current) => Math.min(pageCount - 1, current + 1));
+      if (event.key === "ArrowRight" && isOpen && !query && !folder) {
+        setPage((current) => Math.min(2, current + 1));
       }
-      if (event.key === "ArrowLeft" && isOpen && !query) {
+      if (event.key === "ArrowLeft" && isOpen && !query && !folder) {
         setPage((current) => Math.max(0, current - 1));
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [folderOpen, isOpen, pageCount, query]);
-
-  useEffect(() => {
-    setPage(0);
-  }, [query]);
+  }, [folder, isOpen, query]);
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(""), 2200);
+    const timer = window.setTimeout(() => setToast(""), 1700);
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const openApp = (name: string) => {
-    setToast(`正在打开“${name}”…`);
+  const chooseApp = (app: AppItem) => {
+    if (app.folder) {
+      setFolder(app.folder);
+      return;
+    }
+    setToast(`正在打开“${app.name}”…`);
   };
 
-  const openFolder = () => {
-    setFolderOpen(true);
-    setQuery("");
-  };
-
-  const handleSwipe = (endX: number) => {
-    if (touchStart === null || query) return;
-    const distance = touchStart - endX;
-    if (Math.abs(distance) > 42) {
+  const finishSwipe = (end: number) => {
+    if (touchStart === null || query || folder) return;
+    const distance = touchStart - end;
+    if (Math.abs(distance) > 48) {
       setPage((current) =>
-        distance > 0
-          ? Math.min(pageCount - 1, current + 1)
-          : Math.max(0, current - 1),
+        distance > 0 ? Math.min(2, current + 1) : Math.max(0, current - 1),
       );
     }
     setTouchStart(null);
   };
 
+  const folderApps = folder === "games" ? gamesFolder : crossoverFolder;
+  const folderName = folder === "games" ? "游戏" : "CrossOver（其他）";
+
   return (
-    <main className="mac-desktop">
-      <div className="wallpaper" aria-hidden="true">
-        <span className="wallpaper-blob wallpaper-blob--one" />
-        <span className="wallpaper-blob wallpaper-blob--two" />
-        <span className="wallpaper-blob wallpaper-blob--three" />
-        <span className="wallpaper-grain" />
+    <main className="desktop">
+      <div className="desktop-wallpaper" aria-hidden="true">
+        <i className="wallpaper-shape shape-a" />
+        <i className="wallpaper-shape shape-b" />
+        <i className="wallpaper-shape shape-c" />
       </div>
 
       <header className="menu-bar">
-        <div className="menu-left">
-          <span className="apple-mark" aria-label="Apple">
-            ●
-          </span>
-          <strong>访达</strong>
+        <div>
+          <strong>●</strong>
+          <b>访达</b>
           <span>文件</span>
           <span>编辑</span>
           <span>显示</span>
@@ -194,223 +313,127 @@ export default function Home() {
           <span>窗口</span>
           <span>帮助</span>
         </div>
-        <div className="menu-right">
-          <span className="menu-symbol">⌁</span>
-          <span className="wifi-symbol">◒</span>
-          <span className="battery-symbol" aria-label="电量 87%">
-            <i />
-          </span>
-          <span>{time}</span>
+        <div>
+          <span>◒</span>
+          <span>▰</span>
+          <span>7月31日 周四 09:45</span>
         </div>
       </header>
 
-      <section className="desktop-greeting" aria-label="桌面">
-        <p>星期四</p>
-        <h1>让熟悉的启动台，继续留在你的 Mac 上。</h1>
-        <span>从下方程序坞打开</span>
-      </section>
-
-      <button
-        className="desktop-file"
-        onClick={() => setToast("桌面文件只是演示内容")}
-        aria-label="打开升级清单"
-      >
-        <span className="file-paper">✓</span>
-        <span>升级清单</span>
+      <button className="desktop-document" onClick={() => setToast("升级清单")}>
+        <span>✓</span>
+        升级清单
       </button>
 
-      <div
-        className={`launchpad-stage${isOpen ? " is-open" : ""}`}
-        onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setIsOpen(false);
-        }}
+      <section
+        className={`launchpad${isOpen ? " is-open" : ""}`}
         aria-hidden={!isOpen}
+        onTouchStart={(event) => setTouchStart(event.touches[0].clientX)}
+        onTouchEnd={(event) => finishSwipe(event.changedTouches[0].clientX)}
       >
-        <section
-          className="launchpad-panel"
-          role="dialog"
-          aria-modal="true"
-          aria-label="启动台"
-          onTouchStart={(event) => setTouchStart(event.touches[0].clientX)}
-          onTouchEnd={(event) => handleSwipe(event.changedTouches[0].clientX)}
-        >
-          <div className="panel-handle" aria-hidden="true" />
-          <div className="panel-heading">
-            <div>
-              <span className="eyebrow">LAUNCHPAD</span>
-              <h2>所有应用</h2>
-            </div>
-            <button
-              className="close-button"
-              onClick={() => setIsOpen(false)}
-              aria-label="关闭启动台"
-            >
+        <label className="launchpad-search">
+          <span aria-hidden="true" />
+          <input
+            ref={searchRef}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="搜索"
+            aria-label="搜索应用"
+          />
+          {query && (
+            <button onClick={() => setQuery("")} aria-label="清除搜索">
               ×
             </button>
-          </div>
-
-          <label className="search-box">
-            <span aria-hidden="true">⌕</span>
-            <input
-              ref={searchRef}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="搜索应用"
-              aria-label="搜索应用"
-            />
-            {query && (
-              <button onClick={() => setQuery("")} aria-label="清除搜索">
-                ×
-              </button>
-            )}
-            <kbd>/</kbd>
-          </label>
-
-          <div className="apps-viewport">
-            <div className="apps-grid" key={`${page}-${query}`}>
-              {visibleApps.map((app) =>
-                app.folder ? (
-                  <button
-                    className="app-item"
-                    onClick={openFolder}
-                    key={app.name}
-                    aria-label="打开社交文件夹"
-                  >
-                    <span className="folder-icon">
-                      {folderApps.slice(0, 4).map((folderApp) => (
-                        <span
-                          key={folderApp.name}
-                          style={{
-                            background: folderApp.color,
-                            color: folderApp.tint,
-                          }}
-                        >
-                          {folderApp.icon.slice(0, 1)}
-                        </span>
-                      ))}
-                    </span>
-                    <span className="app-name">社交</span>
-                  </button>
-                ) : (
-                  <AppIcon app={app} onOpen={openApp} key={app.name} />
-                ),
-              )}
-            </div>
-            {visibleApps.length === 0 && (
-              <div className="empty-state">
-                <span>⌕</span>
-                <p>没有找到“{query}”</p>
-                <small>试试应用名称中的其他文字</small>
-              </div>
-            )}
-          </div>
-
-          {!query && pageCount > 1 && (
-            <div className="pagination" aria-label="启动台分页">
-              <button
-                onClick={() => setPage((current) => Math.max(0, current - 1))}
-                disabled={page === 0}
-                aria-label="上一页"
-              >
-                ‹
-              </button>
-              <div>
-                {Array.from({ length: pageCount }, (_, index) => (
-                  <button
-                    key={index}
-                    className={page === index ? "is-active" : ""}
-                    onClick={() => setPage(index)}
-                    aria-label={`第 ${index + 1} 页`}
-                  />
-                ))}
-              </div>
-              <button
-                onClick={() =>
-                  setPage((current) => Math.min(pageCount - 1, current + 1))
-                }
-                disabled={page === pageCount - 1}
-                aria-label="下一页"
-              >
-                ›
-              </button>
-            </div>
           )}
-        </section>
-      </div>
+        </label>
 
-      <div
-        className={`folder-stage${folderOpen ? " is-open" : ""}`}
-        onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setFolderOpen(false);
-        }}
-        aria-hidden={!folderOpen}
-      >
-        <section className="folder-panel" role="dialog" aria-label="社交文件夹">
-          <div className="folder-title">
-            <div>
-              <span className="eyebrow">文件夹</span>
-              <h3>社交</h3>
-            </div>
-            <button onClick={() => setFolderOpen(false)} aria-label="关闭文件夹">
-              ×
+        <div className={`launchpad-grid page-${page}`} key={`${page}-${query}`}>
+          {results.map((app, index) => (
+            <button
+              className="launchpad-app"
+              onClick={() => chooseApp(app)}
+              key={`${app.name}-${index}`}
+              aria-label={`打开${app.name}`}
+            >
+              <AppArtwork app={app} />
+              <span>{app.name}</span>
             </button>
+          ))}
+        </div>
+
+        {query && results.length === 0 && (
+          <div className="no-results">
+            <span>⌕</span>
+            <p>没有找到“{query}”</p>
           </div>
-          <div className="folder-grid">
+        )}
+
+        {!query && (
+          <nav className="page-dots" aria-label="启动台页面">
+            {pages.map((_, index) => (
+              <button
+                key={index}
+                className={page === index ? "is-active" : ""}
+                onClick={() => setPage(index)}
+                aria-label={`第 ${index + 1} 页`}
+              />
+            ))}
+          </nav>
+        )}
+      </section>
+
+      <section
+        className={`folder-overlay${folder ? " is-open" : ""}`}
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setFolder(null);
+        }}
+        aria-hidden={!folder}
+      >
+        <div className="folder-window">
+          <h2>{folderName}</h2>
+          <div>
             {folderApps.map((app) => (
-              <AppIcon app={app} onOpen={openApp} compact key={app.name} />
+              <button key={app.name} onClick={() => chooseApp(app)}>
+                <AppArtwork app={app} />
+                <span>{app.name}</span>
+              </button>
             ))}
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
-      <nav className="dock-wrap" aria-label="程序坞">
-        <div className="dock">
-          {dockApps.map((app) => (
-            <button
-              key={app.name}
-              className="dock-app"
-              onClick={() => openApp(app.name)}
-              aria-label={`打开${app.name}`}
-            >
-              <span style={{ background: app.color }}>{app.icon}</span>
-              <small>{app.name}</small>
-            </button>
-          ))}
-          <button
-            className={`dock-app launchpad-dock${isOpen ? " is-active" : ""}`}
-            onClick={() => setIsOpen((current) => !current)}
-            aria-label={isOpen ? "关闭启动台" : "打开启动台"}
-          >
-            <span>
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
+      <nav className="dock" aria-label="程序坞">
+        <div>
+          {dockApps.map((app, index) => (
+            <span className="dock-slot" key={`${app.name}-${index}`}>
+              {app.divider && <i className="dock-divider" />}
+              <button
+                className={app.name === "启动台" && isOpen ? "is-running" : ""}
+                onClick={() =>
+                  app.name === "启动台"
+                    ? setIsOpen((current) => !current)
+                    : setToast(`正在打开“${app.name}”…`)
+                }
+                aria-label={`打开${app.name}`}
+              >
+                <AppArtwork app={app} mini />
+                <small>{app.name}</small>
+              </button>
             </span>
-            <small>启动台</small>
-          </button>
-          <span className="dock-divider" aria-hidden="true" />
-          {dockTail.map((app) => (
-            <button
-              key={app.name}
-              className="dock-app"
-              onClick={() => openApp(app.name)}
-              aria-label={`打开${app.name}`}
-            >
-              <span style={{ background: app.color }}>{app.icon}</span>
-              <small>{app.name}</small>
-            </button>
           ))}
+          <span className="dock-divider dock-divider--tail" />
+          <button
+            className="trash"
+            onClick={() => setToast("废纸篓")}
+            aria-label="打开废纸篓"
+          >
+            <span>⌑</span>
+            <small>废纸篓</small>
+          </button>
         </div>
       </nav>
 
       <div className={`toast${toast ? " is-visible" : ""}`} role="status">
-        <span>✓</span>
         {toast}
       </div>
     </main>
